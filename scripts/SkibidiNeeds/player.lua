@@ -26,6 +26,7 @@ local camera = require('openmw.camera')
 local pself      = require("openmw.self")
 local util          = require("openmw.util")
 local types      = require("openmw.types")
+local AnimationController = interfaces.AnimationController
 
 local SAFE_FULLNESS = 50
 local MAX_FULLNESS = 150
@@ -146,7 +147,7 @@ interfaces.AnimationController.addTextKeyHandler("runforward", function(groupnam
             settings.debugPrint("runforward - groupname:"..groupname.." - key:"..key)
             if key == "start" then
                 settings.debugPrint("override runforward start")
-                animation.playBlended(pself, "skibRun", {
+                AnimationController.playBlendedAnimation("skibRun", {
                     priority = animation.PRIORITY.Hit,
                     speed = 1,
                     blendMask = animation.BLEND_MASK.All,
@@ -157,7 +158,7 @@ interfaces.AnimationController.addTextKeyHandler("runforward", function(groupnam
             elseif key == "loop start" then
                 settings.debugPrint("override runforward loop start")
                 gurgle.playGurgle()
-                animation.playBlended(pself, "skibRun", {
+                AnimationController.playBlendedAnimation("skibRun", {
                     priority = animation.PRIORITY.Hit,
                     speed = 1,
                     blendMask = animation.BLEND_MASK.All,
@@ -165,8 +166,8 @@ interfaces.AnimationController.addTextKeyHandler("runforward", function(groupnam
                     startKey = "loop start",
                     stopkey = "loop end"
                 })
-            elseif key == "stop" then
-                animation.cancel(pself, "skibRun")
+            elseif key == "stop" then -- "stop" key isn't seen when running stops.
+                animation.cancel(pself, "skibRun") -- cancel doesn't work
             end
         end
     end
@@ -186,8 +187,8 @@ interfaces.AnimationController.addTextKeyHandler("idle", function(groupname, key
                     input.getRangeActionValue("MoveRight") == 0 then
                     settings.debugPrint("override idle start")
                     gurgle.playGurgle()
-                    animation.cancel(pself, "skibRun")
-                    animation.playBlended(pself, "skibUrge", {
+                    animation.cancel(pself, "skibRun") -- cancel doesn't work
+                    AnimationController.playBlendedAnimation("skibUrge", {
                         priority = animation.PRIORITY.Jump,
                         speed = 1,
                         blendMask = animation.BLEND_MASK.All,
