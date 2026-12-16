@@ -33,6 +33,7 @@ local AnimationController = interfaces.AnimationController
 local persist           = {
     fullness = 0,
     cursed = false,
+    skibRunning = false
 }
 
 local function onInit(initData)
@@ -160,16 +161,13 @@ local function isMoving()
         input.getRangeActionValue("MoveRight") > MOVE_EPSILON
 end
 
---- set to true so we always cancel current skibrun if it's playing in onUpdate at least once
-local skibRunning = true
-
 interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname, options)
     if groupname == "runforward" then
         settings.debugPrint("playblended runforward")
         if (persist.fullness > const.SAFE_FULLNESS) and (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing) and (not animation.isPlaying(pself, const.SKIB_RUN)) then
             settings.debugPrint("runforward - groupname:" ..
                 groupname .. " - options:" .. aux_util.deepToString(options, 3))
-            skibRunning = true
+            persist.skibRunning = true
             interfaces.AnimationController.playBlendedAnimation(const.SKIB_RUN, {
                 priority = animation.PRIORITY.Hit,
                 speed = options.speed,
@@ -183,12 +181,12 @@ interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname
 end)
 
 local function onUpdate(dt)
-    if not skibRunning then
+    if not persist.skibRunning then
         return
     end
     local emptyHands = (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing)
     if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving() and not types.Actor.isSwimming(pself)) then
-        skibRunning = false
+        persist.skibRunning = false
         settings.debugPrint("cancel skibrun")
         animation.cancel(pself, const.SKIB_RUN)
     end
