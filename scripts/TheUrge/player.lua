@@ -80,6 +80,26 @@ local function cleaned()
     core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = false, player=pself})
 end
 
+local function modifyFullness(delta)
+    local full = persist.fullness > const.SAFE_FULLNESS
+
+    if full and delta > 0 then
+        gurgle.playGurgle(pself)
+    end
+
+    persist.fullness = persist.fullness + delta
+
+    if full and settings.gameplay.fullaccident > 0 then
+        settings.debugPrint("risky consume")
+        local chance = settings.gameplay.fullaccident * normalizedUnsafeMagnitude()
+        if math.random() < chance then
+            evacuate(true)
+        end
+    end
+
+    spell.applyFullness(persist.fullness)
+end
+
 local function onConsume(item)
     if settings.admin.disable then
         return
@@ -92,23 +112,7 @@ local function onConsume(item)
         adjustedWeight = util.clamp(rec.weight, 0.25, 10) * settings.gameplay.ingredientpenalty
     end
 
-    local full = persist.fullness > const.SAFE_FULLNESS
-
-    if full then
-        gurgle.playGurgle(pself)
-    end
-
-    persist.fullness = persist.fullness + adjustedWeight
-
-    if full and settings.gameplay.fullaccident > 0 then
-        settings.debugPrint("risky consume")
-        local chance = settings.gameplay.fullaccident * normalizedUnsafeMagnitude()
-        if math.random() < chance then
-            evacuate(true)
-        end
-    end
-
-    spell.applyFullness(persist.fullness)
+    modifyFullness(adjustedWeight)
 end
 
 
@@ -247,4 +251,10 @@ return {
         onSave = onSave,
         onUpdate = onUpdate,
     },
+    interfaceName = MOD_NAME,
+    interface = {
+        modifyFullness = modifyFullness,
+        evacuate = evacuate,
+        cleaned = cleaned
+    }
 }
