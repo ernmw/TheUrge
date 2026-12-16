@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -15,14 +15,25 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
+local settings   = require("scripts.TheUrge.settings.settings")
+local world                  = require("openmw.world")
+local MOD_NAME               = require("scripts.TheUrge.ns")
+local interfaces = require("openmw.interfaces")
+local const = require("scripts.TheUrge.const")
+
+
+local function onAccident(data)
+    settings.debugPrint("handling accident apply: " .. tostring(data.applied))
+    local vars = world.mwscript.getGlobalVariables(data.player)
+    if data.applied then
+        vars[const.ACCIDENT_GLOBAL] = 1
+    else
+        vars[const.ACCIDENT_GLOBAL] = 0
+    end
+end
 
 return {
-    FULL_EFFECT = "sn_full_effect",
-    FULL_SPELL    = "sn_full_spell",
-    URGE_SPELL    = "sn_urge_spell",
-    ACCIDENT_SPELL = "sn_accident_spell",
-    SAFE_FULLNESS = 50,
-    MAX_FULLNESS        = 100,
-    SKIB_RUN       = "skibrun",
-    ACCIDENT_GLOBAL = "sn_accident"
+    eventHandlers = {
+        [MOD_NAME .. "onAccident"] = onAccident,
+    },
 }

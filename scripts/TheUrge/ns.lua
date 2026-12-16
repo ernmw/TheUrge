@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,4 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-local settings = require("scripts.SkibidiNeeds.settings.settings")
-
--- This is run early and is attached to MENU.
-settings.globalInit()
+return "TheUrge"

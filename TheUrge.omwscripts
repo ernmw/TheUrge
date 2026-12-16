@@ -1,0 +1,7 @@
+MENU: scripts/TheUrge/settings/menu_settings.lua
+GLOBAL: scripts/TheUrge/settings/global_settings.lua
+
+PLAYER: scripts/TheUrge/player.lua
+GLOBAL: scripts/TheUrge/global.lua
+
+LOAD: scripts/TheUrge/content.lua

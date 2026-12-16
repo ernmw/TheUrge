@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 local interfaces = require("openmw.interfaces")
 local storage    = require("openmw.storage")
-local MOD_NAME   = require("scripts.SkibidiNeeds.ns")
+local MOD_NAME   = require("scripts.TheUrge.ns")
 local async      = require("openmw.async")
 
 local function groupKey(groupName)

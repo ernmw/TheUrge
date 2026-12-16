@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -15,16 +15,16 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-local settings   = require("scripts.SkibidiNeeds.settings.settings")
-local gurgle              = require("scripts.SkibidiNeeds.gurgle")
-local spell        = require("scripts.SkibidiNeeds.spell")
-local MOD_NAME   = require("scripts.SkibidiNeeds.ns")
+local settings   = require("scripts.TheUrge.settings.settings")
+local gurgle              = require("scripts.TheUrge.gurgle")
+local spell        = require("scripts.TheUrge.spell")
+local MOD_NAME   = require("scripts.TheUrge.ns")
 local input      = require("openmw.input")
 local animation = require('openmw.animation')
 local interfaces          = require("openmw.interfaces")
 local aux_util           = require("openmw_aux.util")
 local core                = require("openmw.core")
-local const = require("scripts.SkibidiNeeds.const")
+local const = require("scripts.TheUrge.const")
 local pself      = require("openmw.self")
 local util          = require("openmw.util")
 local types      = require("openmw.types")
@@ -65,6 +65,7 @@ local function evacuate(accident)
     gurgle.playGurgle(pself)
     persist.fullness = 0
     if accident then
+        persist.cursed = true
         spell.applyAccident()
         core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = settings.gameplay.refuseservice, player=pself})
     end
@@ -74,6 +75,7 @@ end
 
 local function cleaned()
     settings.debugPrint("cleaned")
+    persist.cursed = false
     spell.removeAccident()
     core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = false, player=pself})
 end
@@ -181,7 +183,7 @@ local function onUpdate(dt)
         return
     end
     local emptyHands = (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing)
-    if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving()) then
+    if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving() and not types.Actor.isSwimming(pself)) then
         skibRunning = false
         settings.debugPrint("cancel skibrun")
         animation.cancel(pself, const.SKIB_RUN)

@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -15,7 +15,14 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-local settings = require("scripts.SkibidiNeeds.settings.settings")
 
--- This is run early and is attached to MENU.
-settings.playerInit()
+return {
+    FULL_EFFECT = "sn_full_effect",
+    FULL_SPELL    = "sn_full_spell",
+    URGE_SPELL    = "sn_urge_spell",
+    ACCIDENT_SPELL = "sn_accident_spell",
+    SAFE_FULLNESS = 50,
+    MAX_FULLNESS        = 100,
+    SKIB_RUN       = "skibrun",
+    ACCIDENT_GLOBAL = "sn_accident"
+}

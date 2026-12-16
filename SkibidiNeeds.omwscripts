@@ -1,7 +1,0 @@
-MENU: scripts/SkibidiNeeds/settings/menu_settings.lua
-GLOBAL: scripts/SkibidiNeeds/settings/global_settings.lua
-
-PLAYER: scripts/SkibidiNeeds/player.lua
-GLOBAL: scripts/SkibidiNeeds/global.lua
-
-LOAD: scripts/SkibidiNeeds/content.lua

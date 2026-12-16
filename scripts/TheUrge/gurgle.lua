@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -15,8 +15,8 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-local settings   = require("scripts.SkibidiNeeds.settings.settings")
-local MOD_NAME   = require("scripts.SkibidiNeeds.ns")
+local settings   = require("scripts.TheUrge.settings.settings")
+local MOD_NAME   = require("scripts.TheUrge.ns")
 local core = require('openmw.core')
 
 local gurgles             = {

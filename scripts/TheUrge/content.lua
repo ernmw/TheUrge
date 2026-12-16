@@ -1,5 +1,5 @@
 --[[
-SkibidiNeeds for OpenMW.
+TheUrge for OpenMW.
 Copyright (C) 2026 Erin Pentecost
 
 This program is free software: you can redistribute it and/or modify
@@ -16,8 +16,8 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 local content = require("openmw.content")
-local MOD_NAME = require("scripts.SkibidiNeeds.ns")
-local const = require("scripts.SkibidiNeeds.const")
+local MOD_NAME = require("scripts.TheUrge.ns")
+local const = require("scripts.TheUrge.const")
 local core = require("openmw.core")
 local localization = core.l10n(MOD_NAME)
 
@@ -105,6 +105,12 @@ local function onContentFilesLoaded()
                 affectedAttribute = "personality",
                 magnitudeMin = 20,
                 magnitudeMax = 20,
+            },
+            {
+                id = "drainskill",
+                affectedSkill = "sneak",
+                magnitudeMin = 75,
+                magnitudeMax = 75,
             },
             {
                 id = "weaknesstocommondisease",
