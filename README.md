@@ -14,3 +14,7 @@ content=TheUrge.omwscripts
 ### Sounds
 
 - Stomach noises 2 by yiffcrime -- https://freesound.org/people/yiffcrime/sounds/477948/ & https://www.furaffinity.net/gallery/yiffcrime/ -- License: Attribution 3.0
+
+### Animation
+
+- DubiousNPC
