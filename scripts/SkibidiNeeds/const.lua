@@ -23,5 +23,6 @@ return {
     ACCIDENT_SPELL = "sn_accident_spell",
     SAFE_FULLNESS = 50,
     MAX_FULLNESS        = 100,
-    SKIB_RUN = "skibrun"
+    SKIB_RUN       = "skibrun",
+    ACCIDENT_GLOBAL = "sn_accident"
 }

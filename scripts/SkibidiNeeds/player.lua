@@ -65,7 +65,8 @@ local function evacuate(accident)
     gurgle.playGurgle(pself)
     persist.fullness = 0
     if accident then
-        --- TODO: apply curse
+        spell.applyAccident()
+        core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = settings.gameplay.refuseservice, player=pself})
     end
 
     spell.applyFullness(persist.fullness)
@@ -73,6 +74,8 @@ end
 
 local function cleaned()
     settings.debugPrint("cleaned")
+    spell.removeAccident()
+    core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = false, player=pself})
 end
 
 local function onConsume(item)

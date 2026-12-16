@@ -185,6 +185,13 @@ local function playerInit()
                 max = 100,
             }
         },
+        {
+            key = "refuseservice",
+            name = "refuseservice_name",
+            description = "refuseservice_description",
+            default = true,
+            renderer = "checkbox"
+        },
         }
     }
 end

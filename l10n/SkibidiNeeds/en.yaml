@@ -22,6 +22,8 @@ lowfatigueaccident_name: "Low Fatigue Risk"
 lowfatigueaccident_description: "Adjust how risky having low fatigue is. 0 to disable."
 fullaccident_name: "Eating While Full Risk"
 fullaccident_description: "Adjust how risky eating while full is. 0 to disable."
+refuseservice_name: "Refuse Service"
+refuseservice_description: "Dialogue refusal when soiled."
 
 sn_full_effect_name: "Fullness"
 sn_full_effect_description: "Increases when you consume things."

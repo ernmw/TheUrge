@@ -17,18 +17,19 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 local settings   = require("scripts.SkibidiNeeds.settings.settings")
 local world                  = require("openmw.world")
-local types               = require("openmw.types")
-local core = require("openmw.core")
 local MOD_NAME               = require("scripts.SkibidiNeeds.ns")
 local interfaces = require("openmw.interfaces")
-local activationInterface = interfaces.Activation
+local const = require("scripts.SkibidiNeeds.const")
 
-local function getRecord(entity)
-    return entity.type.records[entity.recordId]
-end
 
-local function onAccident()
-
+local function onAccident(data)
+    settings.debugPrint("handling accident apply: " .. tostring(data.applied))
+    local vars = world.mwscript.getGlobalVariables(data.player)
+    if data.applied then
+        vars[const.ACCIDENT_GLOBAL] = 1
+    else
+        vars[const.ACCIDENT_GLOBAL] = 0
+    end
 end
 
 return {

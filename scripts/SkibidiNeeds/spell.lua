@@ -61,6 +61,21 @@ local function applyFullness(level)
     end
 end
 
+local function applyAccident()
+    for _, spell in pairs(types.Actor.spells(pself)) do
+        if spell.id == const.ACCIDENT_SPELL then
+            return
+        end
+    end
+    types.Actor.spells(pself):add(const.ACCIDENT_SPELL)
+end
+
+local function removeAccident()
+    types.Actor.spells(pself):remove(const.ACCIDENT_SPELL)
+end
+
 return {
-    applyFullness = applyFullness
+    applyFullness = applyFullness,
+    applyAccident = applyAccident,
+    removeAccident = removeAccident,
 }

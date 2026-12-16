@@ -90,6 +90,33 @@ local function onContentFilesLoaded()
         type              = ABILITY_TYPE
     }
 
+    content.spells.records[const.ACCIDENT_SPELL] = {
+        name    = localization(const.ACCIDENT_SPELL.."_name"),
+        cost    = 0,
+        effects           = {
+            {
+                id = "drainattribute",
+                affectedAttribute = "speed",
+                magnitudeMin = 20,
+                magnitudeMax = 20,
+            },
+            {
+                id = "drainattribute",
+                affectedAttribute = "personality",
+                magnitudeMin = 20,
+                magnitudeMax = 20,
+            },
+            {
+                id = "weaknesstocommondisease",
+                magnitudeMin = 85,
+                magnitudeMax = 85,
+            },
+        },
+        alwaysSucceedFlag = true,
+        isAutoCalc        = false,
+        type              = ABILITY_TYPE
+    }
+
 end
 
 return {
