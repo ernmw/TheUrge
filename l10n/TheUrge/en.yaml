@@ -31,3 +31,6 @@ sn_full_spell_name: "Fullness"
 
 sn_urge_spell_name: "The Urge"
 sn_accident_spell_name: "Accident"
+
+theUrgeAchievement_name: "The Urge"
+theUrgeAchievement_description: "You soiled yourself."
