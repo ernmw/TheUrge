@@ -17,32 +17,42 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 local settings   = require("scripts.SkibidiNeeds.settings.settings")
 local MOD_NAME   = require("scripts.SkibidiNeeds.ns")
-local core       = require("openmw.core")
-local pself      = require("openmw.self")
-
+local core = require('openmw.core')
 
 local gurgles             = {
-    "gurgle_1.wav", "gurgle_2.wav", "gurgle_2.wav", "gurgle_4.wav", "gurgle_5.wav", "gurgle_6.wav", "gurgle_7.wav", "gurgle_8.wav"
+    "gurgle_1.mp3", "gurgle_2.mp3", "gurgle_2.mp3", "gurgle_4.mp3", "gurgle_5.mp3", "gurgle_6.mp3", "gurgle_7.mp3", "gurgle_8.mp3"
 }
 
 local function getSoundFilePath(file)
-    return "Sound\\" .. MOD_NAME .. "\\" .. file
+    return string.lower("Sound\\" .. MOD_NAME .. "\\" .. file)
 end
 
 for i, base in ipairs(gurgles) do
     gurgles[i] = getSoundFilePath(base)
 end
 
-local function playSound(file)
-    if settings.gameplay.volume > 0 then
-        core.sound.playSoundFile3d(getSoundFilePath(file), pself, {
-            volume = settings.gameplay.volume,
-        })
+local function anyPlaying(actor)
+    for _, base in ipairs(gurgles) do
+        if core.sound.isSoundFilePlaying(base, actor) then
+            return true
+        end
     end
 end
 
-local function playGurgle()
-    playSound(gurgles[math.random(#gurgles)])
+local function playSound(file, actor)
+    if settings.gameplay.volume > 0 then
+        if not anyPlaying(actor) then
+            settings.debugPrint("play sound "..tostring(file).." vol: "..tostring(settings.gameplay.volume))
+            core.sound.playSoundFile3d(file, actor, {
+                volume = settings.gameplay.volume,
+                pitch = math.random() / 4 + 0.825
+            })
+        end
+    end
+end
+
+local function playGurgle(actor)
+    playSound(gurgles[math.random(#gurgles)], actor)
 end
 
 return {

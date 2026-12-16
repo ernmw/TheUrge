@@ -16,20 +16,19 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 local settings   = require("scripts.SkibidiNeeds.settings.settings")
-local gurgle        = require("scripts.SkibidiNeeds.gurgle")
+local gurgle              = require("scripts.SkibidiNeeds.gurgle")
+local spell        = require("scripts.SkibidiNeeds.spell")
 local MOD_NAME   = require("scripts.SkibidiNeeds.ns")
 local input      = require("openmw.input")
 local animation = require('openmw.animation')
-local interfaces = require("openmw.interfaces")
-local core          = require("openmw.core")
-local camera = require('openmw.camera')
+local interfaces          = require("openmw.interfaces")
+local aux_util           = require("openmw_aux.util")
+local core                = require("openmw.core")
+local const = require("scripts.SkibidiNeeds.const")
 local pself      = require("openmw.self")
 local util          = require("openmw.util")
 local types      = require("openmw.types")
 local AnimationController = interfaces.AnimationController
-
-local SAFE_FULLNESS = 50
-local MAX_FULLNESS = 150
 
 local persist           = {
     fullness = 0,
@@ -51,10 +50,10 @@ local function onSave()
 end
 
 local function normalizedUnsafeMagnitude()
-    if persist.fullness < SAFE_FULLNESS then
+    if persist.fullness < const.SAFE_FULLNESS then
         return 0
     end
-    return (persist.fullness - SAFE_FULLNESS) / (MAX_FULLNESS - SAFE_FULLNESS)
+    return (persist.fullness - const.SAFE_FULLNESS) / (const.MAX_FULLNESS - const.SAFE_FULLNESS)
 end
 
 local function getRecord(entity)
@@ -62,11 +61,14 @@ local function getRecord(entity)
 end
 
 local function evacuate(accident)
-    settings.debugPrint("evacuated. accident="..tostring(accident))
+    settings.debugPrint("evacuated. accident=" .. tostring(accident))
+    gurgle.playGurgle(pself)
     persist.fullness = 0
     if accident then
         --- TODO: apply curse
     end
+
+    spell.applyFullness(persist.fullness)
 end
 
 local function cleaned()
@@ -80,15 +82,15 @@ local function onConsume(item)
     local adjustedWeight = 0
     local rec = getRecord(item)
     if types.Potion.objectIsInstance(item) then
-        adjustedWeight = rec.weight * settings.gameplay.potionpenalty
+        adjustedWeight = util.clamp(rec.weight, 0.5, 2) * settings.gameplay.potionpenalty
     elseif types.Ingredient.objectIsInstance(item) then
-        adjustedWeight = rec.weight * settings.gameplay.ingredientpenalty
+        adjustedWeight = util.clamp(rec.weight, 0.25, 10) * settings.gameplay.ingredientpenalty
     end
 
-    local full = persist.fullness > SAFE_FULLNESS
+    local full = persist.fullness > const.SAFE_FULLNESS
 
     if full then
-        gurgle.playGurgle()
+        gurgle.playGurgle(pself)
     end
 
     persist.fullness = persist.fullness + adjustedWeight
@@ -100,6 +102,8 @@ local function onConsume(item)
             evacuate(true)
         end
     end
+
+    spell.applyFullness(persist.fullness)
 end
 
 
@@ -109,9 +113,9 @@ interfaces.AnimationController.addTextKeyHandler("jump", function(groupname, key
         return
     end
     if groupname == "jump" and jumpGurgleKeys[key] then
-        if persist.fullness > SAFE_FULLNESS then
+        if persist.fullness > const.SAFE_FULLNESS then
             settings.debugPrint("risky jump")
-            gurgle.playGurgle()
+            gurgle.playGurgle(pself)
             if key == "stop" then
                 local chance = settings.gameplay.jumpaccident * normalizedUnsafeMagnitude()
                 if math.random() < chance then
@@ -130,76 +134,85 @@ interfaces.AnimationController.addTextKeyHandler('idleswim', function(groupname,
 end)
 
 --[[
-key	Event
-skibUrge	start
-skibUrge	stop
-skibRun	start
-skibRun	loop start
-skibRun	loop stop
-skibRun	stop
+key    Event
+skibUrge    start
+skibUrge    stop
+skibRun    start
+skibRun    loop start
+skibRun    loop stop
+skibRun    stop
 ]]
-interfaces.AnimationController.addTextKeyHandler("runforward", function(groupname, key)
-    if settings.admin.disable or (not settings.gameplay.animation) then
-        return
-    end
+
+local MOVE_EPSILON = 0.01
+local function isMoving()
+    return input.getRangeActionValue("MoveForward") > MOVE_EPSILON or
+        input.getRangeActionValue("MoveBackward") > MOVE_EPSILON or
+        input.getRangeActionValue("MoveLeft") > MOVE_EPSILON or
+        input.getRangeActionValue("MoveRight") > MOVE_EPSILON
+end
+
+--- set to true so we always cancel current skibrun if it's playing in onUpdate at least once
+local skibRunning = true
+
+interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname, options)
     if groupname == "runforward" then
-        if persist.fullness > SAFE_FULLNESS and types.Actor.getStance(pself) == types.Actor.STANCE.Nothing then
-            settings.debugPrint("runforward - groupname:"..groupname.." - key:"..key)
-            if key == "start" then
-                settings.debugPrint("override runforward start")
-                AnimationController.playBlendedAnimation("skibRun", {
-                    priority = animation.PRIORITY.Hit,
-                    speed = 1,
-                    blendMask = animation.BLEND_MASK.All,
-                    loops = 1,
-                    startKey = "start",
-                    stopkey = "loop start"
-                })
-            elseif key == "loop start" then
-                settings.debugPrint("override runforward loop start")
-                gurgle.playGurgle()
-                AnimationController.playBlendedAnimation("skibRun", {
-                    priority = animation.PRIORITY.Hit,
-                    speed = 1,
-                    blendMask = animation.BLEND_MASK.All,
-                    loops = 1,
-                    startKey = "loop start",
-                    stopkey = "loop end"
-                })
-            elseif key == "stop" then -- "stop" key isn't seen when running stops.
-                animation.cancel(pself, "skibRun") -- cancel doesn't work
-            end
+        settings.debugPrint("playblended runforward")
+        if (persist.fullness > const.SAFE_FULLNESS) and (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing) and (not animation.isPlaying(pself, const.SKIB_RUN)) then
+            settings.debugPrint("runforward - groupname:" ..
+                groupname .. " - options:" .. aux_util.deepToString(options, 3))
+            skibRunning = true
+            interfaces.AnimationController.playBlendedAnimation(const.SKIB_RUN, {
+                priority = animation.PRIORITY.Hit,
+                speed = options.speed,
+                blendMask = animation.BLEND_MASK.All,
+                loops = options.loops,
+                startKey = options.startKey,
+                stopKey = options.stopKey
+            })
         end
     end
 end)
 
---- replace idle1 with oopsy animation
+local function onUpdate(dt)
+    if not skibRunning then
+        return
+    end
+    local emptyHands = (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing)
+    if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving()) then
+        skibRunning = false
+        settings.debugPrint("cancel skibrun")
+        animation.cancel(pself, const.SKIB_RUN)
+    end
+end
+
 interfaces.AnimationController.addTextKeyHandler("idle", function(groupname, key)
     if settings.admin.disable or (not settings.gameplay.animation) then
         return
     end
-    if groupname == "idle" then
-        if persist.fullness > SAFE_FULLNESS then
-            if key == "start" then
-                if input.getRangeActionValue("MoveForward") == 0 and
-                    input.getRangeActionValue("MoveBackward") == 0 and
-                    input.getRangeActionValue("MoveLeft") == 0 and
-                    input.getRangeActionValue("MoveRight") == 0 then
-                    settings.debugPrint("override idle start")
-                    gurgle.playGurgle()
-                    animation.cancel(pself, "skibRun") -- cancel doesn't work
-                    AnimationController.playBlendedAnimation("skibUrge", {
-                        priority = animation.PRIORITY.Jump,
-                        speed = 1,
-                        blendMask = animation.BLEND_MASK.All,
-                        loops = 1,
-                    })
-                end
-            end
+    if (groupname == "idle") and (key == "start") then
+        settings.debugPrint("idle start")
+        if persist.fullness > const.SAFE_FULLNESS and math.random() > 0.9 then
+            settings.debugPrint("override idle start")
+            gurgle.playGurgle(pself)
+            AnimationController.playBlendedAnimation("skibUrge", {
+                priority = animation.PRIORITY.Jump,
+                speed = 1,
+                blendMask = animation.BLEND_MASK.All,
+                loops = 1,
+            })
         end
     end
 end)
 
+interfaces.AnimationController.addTextKeyHandler("knockdown", function(groupname, key)
+    if settings.admin.disable then
+        return
+    end
+    if persist.fullness > const.SAFE_FULLNESS then
+        settings.debugPrint("knockdown, do evacuate")
+        evacuate(true)
+    end
+end)
 
 --- rest detection
 local restStartTime = nil
@@ -227,5 +240,6 @@ return {
         onInit = onInit,
         onLoad = onLoad,
         onSave = onSave,
+        onUpdate = onUpdate,
     },
 }

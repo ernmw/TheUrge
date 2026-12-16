@@ -122,7 +122,7 @@ local function playerInit()
             key = "potionpenalty",
             name = "potionpenalty_name",
             description = "potionpenalty_description",
-            default = 2,
+            default = 3,
             renderer = "number",
             argument = {
                 integer = false,
@@ -133,7 +133,7 @@ local function playerInit()
             key = "ingredientpenalty",
             name = "ingredientpenalty_name",
             description = "ingredientpenalty_description",
-            default = 2,
+            default = 3,
             renderer = "number",
             argument = {
                 integer = false,

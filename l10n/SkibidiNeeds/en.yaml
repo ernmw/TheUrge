@@ -22,3 +22,10 @@ lowfatigueaccident_name: "Low Fatigue Risk"
 lowfatigueaccident_description: "Adjust how risky having low fatigue is. 0 to disable."
 fullaccident_name: "Eating While Full Risk"
 fullaccident_description: "Adjust how risky eating while full is. 0 to disable."
+
+sn_full_effect_name: "Fullness"
+sn_full_effect_description: "Increases when you consume things."
+sn_full_spell_name: "Fullness"
+
+sn_urge_spell_name: "The Urge"
+sn_accident_spell_name: "Accident"
