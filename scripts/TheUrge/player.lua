@@ -18,12 +18,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 local settings   = require("scripts.TheUrge.settings.settings")
 local gurgle              = require("scripts.TheUrge.gurgle")
 local spell        = require("scripts.TheUrge.spell")
-local MOD_NAME   = require("scripts.TheUrge.ns")
+local MOD_NAME            = require("scripts.TheUrge.ns")
 local input      = require("openmw.input")
 local animation = require('openmw.animation')
 local interfaces          = require("openmw.interfaces")
 local aux_util           = require("openmw_aux.util")
 local core                = require("openmw.core")
+local localization = core.l10n(MOD_NAME)
 local const = require("scripts.TheUrge.const")
 local pself      = require("openmw.self")
 local util          = require("openmw.util")
@@ -61,14 +62,33 @@ local function getRecord(entity)
     return entity.type.records[entity.recordId]
 end
 
+--- addDirt increases "dirtiness" in Sun's Dusk
+local function addDirt(amount)
+    local sd = interfaces.SunsDusk
+    if sd == nil then
+        return
+    end
+    settings.debugPrint("increasing dirt in Sun's Dusk by "..tostring(amount))
+    local saveData = sd and sd.getSaveData()
+    if not saveData or not saveData.m_clean then return end
+    local cleanData = saveData.m_clean
+    cleanData.dirt = math.min(1, math.max(0, cleanData.dirt + amount))
+    sd.refreshNeeds("clean")
+end
+
 local function evacuate(accident)
     settings.debugPrint("evacuated. accident=" .. tostring(accident))
     gurgle.playGurgle(pself)
     persist.fullness = 0
     if accident then
-        persist.cursed = true
-        spell.applyAccident()
-        core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = settings.gameplay.refuseservice, player=pself})
+        pself:sendEvent("ShowMessage", { message = localization("accident_message") })
+        if interfaces.SunsDusk then
+            addDirt(1)
+        else
+            persist.cursed = true
+            spell.applyAccident()
+            core.sendGlobalEvent(MOD_NAME .. "onAccident", { applied = true, player = pself })
+        end
     end
 
     spell.applyFullness(persist.fullness)
@@ -88,7 +108,12 @@ local function modifyFullness(delta)
         gurgle.playGurgle(pself)
     end
 
-    persist.fullness = persist.fullness + delta
+    persist.fullness = math.min(const.MAX_FULLNESS, math.ceil(persist.fullness + delta))
+
+    if persist.fullness > const.SAFE_FULLNESS and not full then
+        --- send a message when we transition to unsafe
+        pself:sendEvent("ShowMessage", {message = localization("full_message")})
+    end
 
     if full and settings.gameplay.fullaccident > 0 then
         settings.debugPrint("risky consume")
@@ -108,7 +133,7 @@ local function onConsume(item)
     local adjustedWeight = 0
     local rec = getRecord(item)
     if types.Potion.objectIsInstance(item) then
-        adjustedWeight = util.clamp(rec.weight, 0.5, 2) * settings.gameplay.potionpenalty
+        adjustedWeight = util.clamp(rec.weight, 0.75, 1.25) * settings.gameplay.potionpenalty
     elseif types.Ingredient.objectIsInstance(item) then
         adjustedWeight = util.clamp(rec.weight, 0.25, 10) * settings.gameplay.ingredientpenalty
     end
@@ -124,10 +149,10 @@ interfaces.AnimationController.addTextKeyHandler("jump", function(groupname, key
     end
     if groupname == "jump" and jumpGurgleKeys[key] then
         if persist.fullness > const.SAFE_FULLNESS then
-            settings.debugPrint("risky jump")
             gurgle.playGurgle(pself)
             if key == "stop" then
                 local chance = settings.gameplay.jumpaccident * normalizedUnsafeMagnitude()
+                settings.debugPrint("risky jump. chance: "..tostring(chance))
                 if math.random() < chance then
                     evacuate(true)
                 end
@@ -180,12 +205,18 @@ interfaces.AnimationController.addPlayBlendedAnimationHandler(function(groupname
     end
 end)
 
+local delay = 0
 local function onUpdate(dt)
     if not persist.skibRunning then
         return
     end
+    delay = delay + dt
+    if delay < 0.05 then
+        return
+    end
+    delay = 0
     local emptyHands = (types.Actor.getStance(pself) == types.Actor.STANCE.Nothing)
-    if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving() and not types.Actor.isSwimming(pself)) then
+    if animation.isPlaying(pself, const.SKIB_RUN) and not (emptyHands and isMoving() and not types.Actor.isSwimming(pself) and types.Actor.isOnGround(pself)) then
         persist.skibRunning = false
         settings.debugPrint("cancel skibrun")
         animation.cancel(pself, const.SKIB_RUN)
@@ -253,6 +284,9 @@ return {
     interface = {
         modifyFullness = modifyFullness,
         evacuate = evacuate,
-        cleaned = cleaned
+        cleaned = cleaned,
+        getStatus = function()
+            return persist
+        end
     }
 }

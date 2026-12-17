@@ -4,4 +4,6 @@ GLOBAL: scripts/TheUrge/settings/global_settings.lua
 PLAYER: scripts/TheUrge/player.lua
 GLOBAL: scripts/TheUrge/global.lua
 
+PLAYER: scripts/TheUrge/stats.lua
+
 LOAD: scripts/TheUrge/content.lua

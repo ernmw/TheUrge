@@ -15,7 +15,7 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-
+local util    = require("openmw.util")
 return {
     FULL_EFFECT = "sn_full_effect",
     FULL_SPELL    = "sn_full_spell",
@@ -24,5 +24,7 @@ return {
     SAFE_FULLNESS = 50,
     MAX_FULLNESS        = 100,
     SKIB_RUN       = "skibrun",
-    ACCIDENT_GLOBAL = "sn_accident"
+    ACCIDENT_GLOBAL = "sn_accident",
+    SAFE_COLOR   = util.color.rgb(0.66, 0.63, 0.58),
+    DANGER_COLOR = util.color.rgb(0.92, 0.33, 0.10)
 }

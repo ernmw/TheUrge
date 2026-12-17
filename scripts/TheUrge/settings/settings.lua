@@ -105,7 +105,6 @@ local function playerInit()
         settings = { {
             key = "animation",
             name = "animation_name",
-            description = "animation_description",
             default = true,
             renderer = "checkbox"
         }, {
@@ -122,7 +121,8 @@ local function playerInit()
             key = "potionpenalty",
             name = "potionpenalty_name",
             description = "potionpenalty_description",
-            default = 3,
+            --- ~12 potions before full
+            default = 4,
             renderer = "number",
             argument = {
                 integer = false,
@@ -152,28 +152,6 @@ local function playerInit()
                 max = 100,
             }
         }, {
-            key = "hitaccident",
-            name = "hitaccident_name",
-            description = "hitaccident_description",
-            default = 1,
-            renderer = "number",
-            argument = {
-                integer = false,
-                min = 0,
-                max = 100,
-            }
-        }, {
-            key = "lowfatigueaccident",
-            name = "lowfatigueaccident_name",
-            description = "lowfatigueaccident_description",
-            default = 1,
-            renderer = "number",
-            argument = {
-                integer = false,
-                min = 0,
-                max = 100,
-            }
-        }, {
             key = "fullaccident",
             name = "fullaccident_name",
             description = "fullaccident_description",
@@ -186,9 +164,9 @@ local function playerInit()
             }
         },
         {
-            key = "refuseservice",
-            name = "refuseservice_name",
-            description = "refuseservice_description",
+            key = "statswindowextender",
+            name = "statswindowextender_name",
+            description = "statswindowextender_description",
             default = true,
             renderer = "checkbox"
         },

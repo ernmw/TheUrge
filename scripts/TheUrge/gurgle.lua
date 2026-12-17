@@ -42,7 +42,7 @@ end
 local function playSound(file, actor)
     if settings.gameplay.volume > 0 then
         if not anyPlaying(actor) then
-            settings.debugPrint("play sound "..tostring(file).." vol: "..tostring(settings.gameplay.volume))
+            --settings.debugPrint("play sound "..tostring(file).." vol: "..tostring(settings.gameplay.volume))
             core.sound.playSoundFile3d(file, actor, {
                 volume = settings.gameplay.volume,
                 pitch = math.random() / 4 + 0.825

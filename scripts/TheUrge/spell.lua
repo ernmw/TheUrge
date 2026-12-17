@@ -15,13 +15,9 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
-local settings   = require("scripts.TheUrge.settings.settings")
-local MOD_NAME   = require("scripts.TheUrge.ns")
-local core             = require("openmw.core")
 local const = require("scripts.TheUrge.const")
 local types    = require("openmw.types")
 local pself    = require("openmw.self")
-local aux_util           = require("openmw_aux.util")
 
 local lastAppliedLevel = -1
 local function applyFullness(level)
