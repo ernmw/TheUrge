@@ -9,7 +9,7 @@ As you eat food and drink potions, your Fullness meter increases. Empty your Ful
 Requires OpenMW 0.52 or newer. Extract to your `mods/` folder. In your `openmw.cfg` file, add these lines in the correct spots:
 
 ```ini
-data="/wherevermymodsare/mods/TheUrge"
+data="/wherevermymodsare/mods/TheUrge-main"
 
 # If you have these other mods installed, load them before TheUrge:
 #content=StatsWindow.ESP
