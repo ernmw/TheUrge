@@ -30,4 +30,5 @@ Everything not called out in this section was made by me.
 
 - Animation by [DubiousNPC](https://www.nexusmods.com/profile/Dubiousnpc)
 - Thumbnail by [Arrean](https://www.nexusmods.com/profile/MrArrean)
+- Meshes by [Daisy](https://www.nexusmods.com/profile/DaisyHasACat)
 - Stomach noises 2 by yiffcrime -- https://freesound.org/people/yiffcrime/sounds/477948/ & https://www.furaffinity.net/gallery/yiffcrime/ -- License: Attribution 3.0
